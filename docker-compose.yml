@@ -1,0 +1,23 @@
+services:
+  open-grok-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      GROK_BOT_DATA_DIR: /var/lib/open-grok-bot
+      GROK_BOT_RBAC_POLICY_PATH: /app/policies/rbac.example.yaml
+    volumes:
+      - grok_bot_data:/var/lib/open-grok-bot
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  grok_bot_data:

@@ -1,0 +1,58 @@
+# Role-Based Access Control (RBAC) policy for Open Grok Bot
+# Evaluated in order: tenant isolation -> channel scope -> explicit deny -> role/override allow.
+
+default_tenant: acme
+
+roles:
+  viewer:
+    allow_tools:
+      - read_doc
+      - fetch_url
+    deny_tools:
+      - create_incident_ticket
+      - run_maintenance_action
+    can_approve: false
+
+  operator:
+    allow_tools:
+      - read_doc
+      - fetch_url
+      - create_incident_ticket
+      - run_maintenance_action
+      - "mcp:*"
+    deny_tools: []
+    can_approve: false
+
+  approver:
+    allow_tools:
+      - read_doc
+      - fetch_url
+      - create_incident_ticket
+    deny_tools: []
+    can_approve: true
+
+  admin:
+    allow_tools:
+      - "*"
+    deny_tools: []
+    can_approve: true
+
+tenants:
+  acme:
+    allowed_channels:
+      - cli
+      - api
+      - slack
+    deny_tools: []
+    role_overrides: {}
+
+  restricted-corp:
+    allowed_channels:
+      - cli
+      - api
+    deny_tools:
+      - run_maintenance_action
+    role_overrides:
+      operator:
+        deny_tools:
+          - fetch_url
